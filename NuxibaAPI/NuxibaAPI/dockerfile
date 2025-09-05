@@ -1,0 +1,25 @@
+# Imagen base
+FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
+
+WORKDIR /app
+
+# Copiar csproj y restaurar dependencias
+COPY NuxibaAPI/*.csproj ./NuxibaAPI/
+RUN dotnet restore NuxibaAPI/*.csproj
+
+# Copiar todo el proyecto
+COPY . .
+
+WORKDIR /app/NuxibaAPI
+
+# Construir y publicar
+RUN dotnet publish -c Release -o out
+
+# Imagen de runtime
+FROM mcr.microsoft.com/dotnet/aspnet:8.0
+WORKDIR /app
+COPY --from=build /app/NuxibaAPI/out .
+EXPOSE 5000
+EXPOSE 5001
+
+ENTRYPOINT ["dotnet", "NuxibaAPI.dll"]

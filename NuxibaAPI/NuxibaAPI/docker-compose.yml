@@ -1,0 +1,27 @@
+version: '3.9'
+
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: nuxiba_sql
+    environment:
+      SA_PASSWORD: "YourStrong!Passw0rd"
+      ACCEPT_EULA: "Y"
+    ports:
+      - "1433:1433"
+    volumes:
+      - ./scripts:/scripts
+    command: >
+      /bin/bash -c "/opt/mssql/bin/sqlservr & sleep 20 & /opt/mssql-tools/bin/sqlcmd -S localhost -U sa -P 'YourStrong!Passw0rd' -i /scripts/init.sql"
+
+  nuxibaapi:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    depends_on:
+      - sqlserver
+    ports:
+      - "5000:5000"
+      - "5001:5001"
+    environment:
+      ConnectionStrings__DefaultConnection: "Server=sqlserver,1433;Database=NuxibaDB;User Id=sa;Password=YourStrong!Passw0rd;"
